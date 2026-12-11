@@ -1,0 +1,102 @@
+$ git clone /Users/belousovartem/Documents/Codex/2026-12-11/new-chat/planner.bundle /var/folders/_s/99bpp6j126z0ghhssz5nh7lm0000gn/T/tetrad-clean-lzr_eoc8/tetrad
+
+Cloning into '/var/folders/_s/99bpp6j126z0ghhssz5nh7lm0000gn/T/tetrad-clean-lzr_eoc8/tetrad'...
+
+$ python3 -m venv .venv
+
+
+$ /var/folders/_s/99bpp6j126z0ghhssz5nh7lm0000gn/T/tetrad-clean-lzr_eoc8/tetrad/.venv/bin/python -m pip install -r requirements.txt
+Collecting Flask==3.1.2
+  Downloading flask-3.1.2-py3-none-any.whl (103 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 103.3/103.3 kB 1.9 MB/s eta 0:00:00
+Collecting itsdangerous>=2.2.0
+  Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+Collecting jinja2>=3.1.2
+  Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.9/134.9 kB 4.7 MB/s eta 0:00:00
+Collecting click>=8.1.3
+  Downloading click-8.5.1-py3-none-any.whl (126 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 126.2/126.2 kB 15.8 MB/s eta 0:00:00
+Collecting blinker>=1.9.0
+  Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
+Collecting werkzeug>=3.1.0
+  Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 228.7/228.7 kB 15.3 MB/s eta 0:00:00
+Collecting markupsafe>=2.1.1
+  Downloading markupsafe-3.0.4-cp310-cp310-macosx_11_0_arm64.whl (12 kB)
+Installing collected packages: markupsafe, itsdangerous, click, blinker, werkzeug, jinja2, Flask
+Successfully installed Flask-3.1.2 blinker-1.9.0 click-8.5.1 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 werkzeug-3.1.9
+
+WARNING: The directory '/Users/belousovartem/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+
+[notice] A new release of pip available: 22.3.1 -> 26.3.1
+[notice] To update, run: /private/var/folders/_s/99bpp6j126z0ghhssz5nh7lm0000gn/T/tetrad-clean-lzr_eoc8/tetrad/.venv/bin/python -m pip install --upgrade pip
+
+$ /var/folders/_s/99bpp6j126z0ghhssz5nh7lm0000gn/T/tetrad-clean-lzr_eoc8/tetrad/.venv/bin/python -m planner init-db
+БД: /private/var/folders/_s/99bpp6j126z0ghhssz5nh7lm0000gn/T/tetrad-clean-lzr_eoc8/tetrad/instance/planner.sqlite3
+Версия схемы: 2
+
+
+$ /var/folders/_s/99bpp6j126z0ghhssz5nh7lm0000gn/T/tetrad-clean-lzr_eoc8/tetrad/.venv/bin/python -m planner seed
+Учебные данные готовы: /private/var/folders/_s/99bpp6j126z0ghhssz5nh7lm0000gn/T/tetrad-clean-lzr_eoc8/tetrad/instance/planner.sqlite3
+
+
+$ /var/folders/_s/99bpp6j126z0ghhssz5nh7lm0000gn/T/tetrad-clean-lzr_eoc8/tetrad/.venv/bin/python -m planner verify
+{"test": "test_01_create_read_update_archive", "created": {"id": 1, "course_id": 1, "title": "Проверочная задача", "status": "pending", "archived": 0, "created_at": "2026-12-11T13:08:02.549Z", "priority": "normal"}, "opened": {"archived": false, "completed_at": null, "course_id": 1, "course_name": "Тестовый курс", "created_at": "2026-12-11T13:08:02.549Z", "id": 1, "priority": "normal", "status": "pending", "title": "Проверочная задача"}, "edited": [{"title": "Новая тема", "priority": "high"}], "archived": {"id": 1, "course_id": 1, "title": "Новая тема", "status": "pending", "archived": 1, "created_at": "2026-12-11T13:08:02.549Z", "priority": "high"}, "active_ids": [], "archived_ids": [1]}
+{"test": "test_02_validation_and_database_constraints", "valid_api_ids": [1, 2], "valid_db_lengths": [1, 120], "api_errors": {"empty": [400, {"error": "Введите название длиной от 1 до 120 символов.", "fields": {"title": "Введите название длиной от 1 до 120 символов."}}], "spaces": [400, {"error": "Введите название длиной от 1 до 120 символов.", "fields": {"title": "Введите название длиной от 1 до 120 символов."}}], "length121": [400, {"error": "Введите название длиной от 1 до 120 символов.", "fields": {"title": "Введите название длиной от 1 до 120 символов."}}], "null_title": [400, {"error": "Введите название длиной от 1 до 120 символов.", "fields": {"title": "Введите название длиной от 1 до 120 символов."}}], "missing_course": [400, {"error": "Курс не найден.", "fields": {"course_id": "Курс не найден."}}], "null_course": [400, {"error": "Укажите положительный целочисленный идентификатор.", "fields": {"course_id": "Укажите положительный целочисленный идентификатор."}}], "invalid_priority": [400, {"error": "Выберите обычный или высокий приоритет.", "fields": {"priority": "Выберите обычный или высокий приоритет."}}]}, "db_errors": {"empty": "CHECK constraint failed: typeof(title) = 'text' AND instr(title, char(0)) = 0\n        AND length(title) BETWEEN 1 AND 120\n        AND title = trim(title, char(\n            9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,\n            8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288\n        ))", "spaces": "CHECK constraint failed: typeof(title) = 'text' AND instr(title, char(0)) = 0\n        AND length(title) BETWEEN 1 AND 120\n        AND title = trim(title, char(\n            9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,\n            8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288\n        ))", "length121": "CHECK constraint failed: typeof(title) = 'text' AND instr(title, char(0)) = 0\n        AND length(title) BETWEEN 1 AND 120\n        AND title = trim(title, char(\n            9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,\n            8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288\n        ))", "null_title": "NOT NULL constraint failed: tasks.title", "missing_course": "FOREIGN KEY constraint failed", "null_course": "NOT NULL constraint failed: tasks.course_id", "invalid_priority": "CHECK constraint failed: priority IN ('normal', 'high')", "invalid_status": "CHECK constraint failed: status IN ('pending', 'completed')", "invalid_archive": "CHECK constraint failed: archived IN (0, 1)", "null_status": "NOT NULL constraint failed: tasks.status", "null_archive": "NOT NULL constraint failed: tasks.archived", "null_priority": "NOT NULL constraint failed: tasks.priority", "null_created": "NOT NULL constraint failed: tasks.created_at"}, "row_counts": {"before_invalid": 2, "after_two_valid_sql": 4}}
+{"test": "test_03_restart_with_same_database", "database": "board.sqlite3", "before": {"archived": false, "completed_at": null, "course_id": 1, "course_name": "Тестовый курс", "created_at": "2026-12-11T13:08:02.588Z", "id": 1, "priority": "normal", "status": "pending", "title": "Проверочная задача"}, "after": {"archived": false, "completed_at": null, "course_id": 1, "course_name": "Тестовый курс", "created_at": "2026-12-11T13:08:02.588Z", "id": 1, "priority": "normal", "status": "pending", "title": "Проверочная задача"}}
+{"test": "test_04_failure_rolls_back_and_retry_succeeds", "task_id": 1, "before": {"status": "pending", "events": []}, "failure": [503, {"error": "Учебный сбой. Завершение задачи отменено.", "fields": {}}], "after_failure": {"status": "pending", "events": []}, "retry": {"archived": false, "completed_at": "2026-12-11T13:08:02.602Z", "course_id": 1, "course_name": "Тестовый курс", "created_at": "2026-12-11T13:08:02.599Z", "id": 1, "priority": "normal", "status": "completed", "title": "Проверочная задача"}, "after_retry": {"status": "completed", "events": [{"task_id": 1, "completed_at": "2026-12-11T13:08:02.602Z"}]}}
+{"test": "test_05_repeated_and_concurrent_completion", "sequential_responses": [{"archived": false, "completed_at": "2026-12-11T13:08:02.610Z", "course_id": 1, "course_name": "Тестовый курс", "created_at": "2026-12-11T13:08:02.609Z", "id": 1, "priority": "normal", "status": "completed", "title": "Последовательный повтор"}, {"archived": false, "completed_at": "2026-12-11T13:08:02.610Z", "course_id": 1, "course_name": "Тестовый курс", "created_at": "2026-12-11T13:08:02.609Z", "id": 1, "priority": "normal", "status": "completed", "title": "Последовательный повтор"}], "after_first": {"status": "completed", "events": [{"task_id": 1, "completed_at": "2026-12-11T13:08:02.610Z"}]}, "after_repeat": {"status": "completed", "events": [{"task_id": 1, "completed_at": "2026-12-11T13:08:02.610Z"}]}, "concurrent_responses": [[200, {"task": {"archived": false, "completed_at": "2026-12-11T13:08:02.615Z", "course_id": 1, "course_name": "Тестовый курс", "created_at": "2026-12-11T13:08:02.613Z", "id": 2, "priority": "normal", "status": "completed", "title": "Два сеанса"}}], [200, {"task": {"archived": false, "completed_at": "2026-12-11T13:08:02.615Z", "course_id": 1, "course_name": "Тестовый курс", "created_at": "2026-12-11T13:08:02.613Z", "id": 2, "priority": "normal", "status": "completed", "title": "Два сеанса"}}]], "after_race": {"status": "completed", "events": [{"task_id": 2, "completed_at": "2026-12-11T13:08:02.615Z"}]}}
+{"test": "test_06_two_visitors_share_the_board", "two_visitors": [{"id": 1, "before": "Задача посетителя А", "after": "Исправлено другим посетителем"}, {"id": 2, "before": "Задача посетителя Б", "after": "Исправлено другим посетителем"}]}
+{"test": "test_07_migrate_populated_version_one", "before": {"courses": [{"id": 10, "name": "Старый курс"}], "tasks": [{"id": 101, "course_id": 10, "title": "Старая открытая задача", "status": "pending", "archived": 0, "created_at": "2025-10-10 10:00:00"}, {"id": 105, "course_id": 10, "title": "Старая запись", "status": "completed", "archived": 1, "created_at": "2025-10-10 10:00:00"}], "events": [{"task_id": 105, "completed_at": "2025-10-11 13:15:00"}]}, "after": {"courses": [{"id": 10, "name": "Старый курс"}], "tasks": [{"id": 101, "course_id": 10, "title": "Старая открытая задача", "status": "pending", "archived": 0, "created_at": "2025-10-10 10:00:00", "priority": "normal"}, {"id": 105, "course_id": 10, "title": "Старая запись", "status": "completed", "archived": 1, "created_at": "2025-10-10 10:00:00", "priority": "normal"}], "events": [{"task_id": 105, "completed_at": "2025-10-11 13:15:00"}]}, "cards": [{"archived": false, "completed_at": null, "course_id": 10, "course_name": "Старый курс", "created_at": "2025-10-10 10:00:00", "id": 101, "priority": "normal", "status": "pending", "title": "Старая открытая задача"}, {"archived": true, "completed_at": "2025-10-11 13:15:00", "course_id": 10, "course_name": "Старый курс", "created_at": "2025-10-10 10:00:00", "id": 105, "priority": "normal", "status": "completed", "title": "Старая запись"}]}
+{"test": "test_08_restore_snapshot_in_separate_application", "database_names": ["board.sqlite3", "snapshot.sqlite3", "restored.sqlite3"], "at_backup": {"courses": [{"id": 1, "name": "Тестовый курс"}], "tasks": [{"id": 1, "course_id": 1, "title": "На момент резервирования", "status": "completed", "archived": 0, "created_at": "2026-12-11T13:08:02.660Z", "priority": "high"}], "events": [{"task_id": 1, "completed_at": "2026-12-11T13:08:02.669Z"}]}, "original_card": {"archived": false, "completed_at": "2026-12-11T13:08:02.669Z", "course_id": 1, "course_name": "Тестовый курс", "created_at": "2026-12-11T13:08:02.660Z", "id": 1, "priority": "high", "status": "completed", "title": "После резервирования"}, "restored": {"courses": [{"id": 1, "name": "Тестовый курс"}], "tasks": [{"id": 1, "course_id": 1, "title": "На момент резервирования", "status": "completed", "archived": 0, "created_at": "2026-12-11T13:08:02.660Z", "priority": "high"}], "events": [{"task_id": 1, "completed_at": "2026-12-11T13:08:02.669Z"}]}, "restored_card": {"archived": false, "completed_at": "2026-12-11T13:08:02.669Z", "course_id": 1, "course_name": "Тестовый курс", "created_at": "2026-12-11T13:08:02.660Z", "id": 1, "priority": "high", "status": "completed", "title": "На момент резервирования"}}
+test_01_create_read_update_archive (test_project.ProjectAcceptance) ... ok
+test_02_validation_and_database_constraints (test_project.ProjectAcceptance) ... ok
+test_03_restart_with_same_database (test_project.ProjectAcceptance) ... ok
+test_04_failure_rolls_back_and_retry_succeeds (test_project.ProjectAcceptance) ... ok
+test_05_repeated_and_concurrent_completion (test_project.ProjectAcceptance) ... ok
+test_06_two_visitors_share_the_board (test_project.ProjectAcceptance) ... ok
+test_07_migrate_populated_version_one (test_project.ProjectAcceptance) ... ok
+test_08_restore_snapshot_in_separate_application (test_project.ProjectAcceptance) ... ok
+test_failpoint_disabled_by_default (test_project.ProjectAcceptance) ... ok
+test_invalid_json_does_not_change_data (test_project.ProjectAcceptance) ... ok
+test_quoted_sql_terms_are_stored_as_title (test_project.ProjectAcceptance) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.204s
+
+OK
+Протокол: /private/var/folders/_s/99bpp6j126z0ghhssz5nh7lm0000gn/T/tetrad-clean-lzr_eoc8/tetrad/evidence/verification.txt
+
+
+$ /var/folders/_s/99bpp6j126z0ghhssz5nh7lm0000gn/T/tetrad-clean-lzr_eoc8/tetrad/.venv/bin/python scripts/check_process_restart.py
+{
+  "first_pid": 60779,
+  "second_pid": 60780,
+  "before": {
+    "archived": false,
+    "completed_at": null,
+    "course_id": 1,
+    "course_name": "Python",
+    "created_at": "2026-12-11T13:08:03.304Z",
+    "id": 6,
+    "priority": "normal",
+    "status": "pending",
+    "title": "Пережить перезапуск backend"
+  },
+  "after": {
+    "archived": false,
+    "completed_at": null,
+    "course_id": 1,
+    "course_name": "Python",
+    "created_at": "2026-12-11T13:08:03.304Z",
+    "id": 6,
+    "priority": "normal",
+    "status": "pending",
+    "title": "Пережить перезапуск backend"
+  },
+  "preserved": true
+}
+
+
+CLEAN CHECKOUT PASSED: fresh clone, fresh venv, dependency installation, migrations, seeds, 11 tests and real process restart.
