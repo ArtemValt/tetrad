@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.py[cod]
+instance/
+.env
+*.sqlite3-wal
+*.sqlite3-shm
+.DS_Store
+planner.bundle

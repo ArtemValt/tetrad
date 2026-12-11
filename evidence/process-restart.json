@@ -1,0 +1,27 @@
+{
+  "first_pid": 58662,
+  "second_pid": 58667,
+  "before": {
+    "archived": false,
+    "completed_at": null,
+    "course_id": 1,
+    "course_name": "Python",
+    "created_at": "2026-12-11T13:03:22.702Z",
+    "id": 6,
+    "priority": "normal",
+    "status": "pending",
+    "title": "Пережить перезапуск backend"
+  },
+  "after": {
+    "archived": false,
+    "completed_at": null,
+    "course_id": 1,
+    "course_name": "Python",
+    "created_at": "2026-12-11T13:03:22.702Z",
+    "id": 6,
+    "priority": "normal",
+    "status": "pending",
+    "title": "Пережить перезапуск backend"
+  },
+  "preserved": true
+}

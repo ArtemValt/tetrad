@@ -1,0 +1,58 @@
+{
+  "query": "SELECT t.*, c.name AS course_name, e.completed_at\n    FROM tasks AS t\n    JOIN courses AS c ON c.id = t.course_id\n    LEFT JOIN completion_events AS e ON e.task_id = t.id\n    WHERE t.archived = ? AND t.course_id = ?\n    ORDER BY t.created_at DESC, t.id DESC",
+  "parameters": [
+    0,
+    11
+  ],
+  "courses": 24,
+  "tasks": 12000,
+  "returned": 428,
+  "before_plan": [
+    {
+      "id": 5,
+      "parent": 0,
+      "notused": 0,
+      "detail": "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+    },
+    {
+      "id": 9,
+      "parent": 0,
+      "notused": 0,
+      "detail": "SCAN t"
+    },
+    {
+      "id": 15,
+      "parent": 0,
+      "notused": 0,
+      "detail": "SEARCH e USING PRIMARY KEY (task_id=?) LEFT-JOIN"
+    },
+    {
+      "id": 35,
+      "parent": 0,
+      "notused": 0,
+      "detail": "USE TEMP B-TREE FOR ORDER BY"
+    }
+  ],
+  "after_plan": [
+    {
+      "id": 6,
+      "parent": 0,
+      "notused": 0,
+      "detail": "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+    },
+    {
+      "id": 10,
+      "parent": 0,
+      "notused": 0,
+      "detail": "SEARCH t USING INDEX idx_tasks_course_archive_created (course_id=? AND archived=?)"
+    },
+    {
+      "id": 19,
+      "parent": 0,
+      "notused": 0,
+      "detail": "SEARCH e USING PRIMARY KEY (task_id=?) LEFT-JOIN"
+    }
+  ],
+  "old_values_and_order_preserved": true,
+  "decision": "Сохранить индекс: отбор по курсу и архиву, порядок выдачи из индекса."
+}
