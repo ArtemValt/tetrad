@@ -45,7 +45,7 @@ def main():
             connection.execute("ANALYZE")
             after_plan = [dict(row) for row in connection.execute("EXPLAIN QUERY PLAN " + QUERY, (0, 11))]
             after_rows = [dict(row) for row in connection.execute(QUERY, (0, 11))]
-        old_fields = [{key: value for key, value in row.items() if key != "priority"} for row in after_rows]
+        old_fields = [{key: value for key, value in row.items() if key not in {"priority", "version"}} for row in after_rows]
         assert old_fields == before_rows, "The migration changed old values or query order"
         assert len(after_rows) == 428
         assert any("idx_tasks_course_archive_created" in row["detail"] for row in after_plan)

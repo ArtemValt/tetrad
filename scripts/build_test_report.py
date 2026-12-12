@@ -30,7 +30,7 @@ def main():
         raise ValueError('Нужны восемь успешных тестов и полный фактический протокол.')
     stamp = datetime.now(ZoneInfo('Europe/Moscow')).strftime('%d.%m.%Y %H:%M МСК')
     lines = ['# Результаты проверки', '', f'Прогон {stamp}. Python unittest, Flask test client, отдельные временные SQLite.', '',
-             'Пройдено 11 из 11 проверок, включая восемь обязательных. Фактические ответы и строки БД приведены ниже. Проверка интерфейса описана отдельно в browser-checks.md.', '']
+             'Пройдено 15 из 15 проверок, включая восемь обязательных. Фактические ответы и строки БД приведены ниже. Проверка интерфейса описана отдельно в browser-checks.md.', '']
     for number, (name, initial, steps, expected) in enumerate(SCENARIOS, start=1):
         key = next(key for key in facts if key.startswith(f'test_{number:02d}_'))
         lines.extend([f'## Тест {number}. {name}', '', f'Исходное состояние — {initial}', '',

@@ -7,7 +7,7 @@ from contextlib import closing
 from pathlib import Path
 
 
-MIGRATIONS = ("001_initial.sql", "002_priority.sql")
+MIGRATIONS = ("001_initial.sql", "002_priority.sql", "003_safe_writes.sql")
 LATEST_VERSION = len(MIGRATIONS)
 MIGRATIONS_DIR = Path(__file__).resolve().parent.parent / "migrations"
 

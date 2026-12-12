@@ -17,7 +17,7 @@ def main():
     commands.add_parser("init-db", help="Создать БД с последней схемой")
     commands.add_parser("seed", help="Добавить вымышленные учебные данные")
     migration = commands.add_parser("migrate", help="Применить миграции")
-    migration.add_argument("--target", type=int, choices=(1, 2))
+    migration.add_argument("--target", type=int, choices=range(1, db.LATEST_VERSION + 1))
     backup = commands.add_parser("backup", help="Создать проверенную резервную копию")
     backup.add_argument("destination", type=Path)
     restore = commands.add_parser("restore", help="Восстановить в отдельную новую БД")
@@ -67,8 +67,8 @@ def main():
                 raise ValueError("Сначала выполните init-db и seed.")
             with closing(db.connect(path)) as connection:
                 version = connection.execute("PRAGMA user_version").fetchone()[0]
-            if version != 2:
-                raise ValueError("Нужна версия схемы 2. Выполните migrate.")
+            if version != db.LATEST_VERSION:
+                raise ValueError(f"Нужна версия схемы {db.LATEST_VERSION}. Выполните migrate.")
             app.run(host="127.0.0.1", port=args.port, debug=False, threaded=True)
     except (ValueError, OSError, sqlite3.Error) as error:
         parser.exit(1, f"Ошибка: {error}\n")

@@ -5,6 +5,7 @@ import os
 import sqlite3
 import tempfile
 import unittest
+from uuid import uuid4
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
@@ -52,7 +53,7 @@ class ProjectAcceptance(unittest.TestCase):
         self.client = self.app.test_client()
 
     def create_task(self, title="Проверочная задача", client=None, **extra):
-        payload = {"title": title, "course_id": self.course_id, **extra}
+        payload = {"request_id": str(uuid4()), "title": title, "course_id": self.course_id, **extra}
         response = (client or self.client).post("/api/tasks", json=payload)
         self.assertEqual(response.status_code, 201, response.get_data(as_text=True))
         return response.get_json()["task"]
@@ -86,12 +87,12 @@ class ProjectAcceptance(unittest.TestCase):
         self.assertIn(task_id, self.list_ids(0))
 
         changes = {"title": "Новая тема", "priority": "high"}
-        edited = self.task_from(self.client.patch(url, json=changes))
+        edited = self.task_from(self.client.patch(url, json={**changes, "version": opened["version"]}))
         edited_db = rows(self.database, "SELECT title, priority FROM tasks WHERE id = ?", (task_id,))
         self.assertEqual(edited_db, [changes])
         self.assertEqual((edited["title"], edited["priority"]), (changes["title"], "high"))
 
-        archived = self.task_from(self.client.post(url + "/archive"))
+        archived = self.task_from(self.client.post(url + "/archive", json={}))
         active_ids, archived_ids = self.list_ids(0), self.list_ids(1)
         self.assertNotIn(task_id, active_ids)
         self.assertIn(task_id, archived_ids)
@@ -119,7 +120,7 @@ class ProjectAcceptance(unittest.TestCase):
         }
         for case, overrides in api_cases.items():
             with self.subTest(api=case):
-                payload = {"title": "Название", "course_id": self.course_id, **overrides}
+                payload = {"request_id": str(uuid4()), "title": "Название", "course_id": self.course_id, **overrides}
                 response = self.client.post("/api/tasks", json=payload)
                 self.assertGreaterEqual(response.status_code, 400)
                 self.assertLess(response.status_code, 500)
@@ -176,7 +177,7 @@ class ProjectAcceptance(unittest.TestCase):
         self.assertTrue(failed.get_json()["error"])
         after_failure = completion_state(self.database, task_id)
         self.assertEqual(after_failure, before)
-        retried = self.task_from(self.client.post(url))
+        retried = self.task_from(self.client.post(url, json={}))
         after_retry = completion_state(self.database, task_id)
         self.assertEqual(retried["status"], "completed")
         self.assertEqual(after_retry["status"], "completed")
@@ -187,9 +188,9 @@ class ProjectAcceptance(unittest.TestCase):
     def test_05_repeated_and_concurrent_completion(self):
         task_id = self.create_task("Последовательный повтор")["id"]
         url = f"/api/tasks/{task_id}/complete"
-        first = self.task_from(self.client.post(url))
+        first = self.task_from(self.client.post(url, json={}))
         initial = completion_state(self.database, task_id)
-        second = self.task_from(self.client.post(url))
+        second = self.task_from(self.client.post(url, json={}))
         repeated = completion_state(self.database, task_id)
         self.assertEqual([first["status"], second["status"]], ["completed"] * 2)
         self.assertEqual(initial, repeated)
@@ -202,7 +203,7 @@ class ProjectAcceptance(unittest.TestCase):
         def finish():
             with self.app.test_client() as visitor:
                 gate.wait()
-                response = visitor.post(f"/api/tasks/{other_id}/complete")
+                response = visitor.post(f"/api/tasks/{other_id}/complete", json={})
                 return response.status_code, response.get_json()
 
         with ThreadPoolExecutor(max_workers=2) as pool:
@@ -226,7 +227,7 @@ class ProjectAcceptance(unittest.TestCase):
             url = f"/api/tasks/{task['id']}"
             seen = self.task_from(reader.get(url))
             self.assertEqual(seen["title"], task["title"])
-            edited = self.task_from(reader.patch(url, json={"title": "Исправлено другим посетителем"}))
+            edited = self.task_from(reader.patch(url, json={"title": "Исправлено другим посетителем", "version": seen["version"]}))
             self.assertEqual(edited["title"], "Исправлено другим посетителем")
             observed = self.task_from(writer.get(url))
             self.assertEqual(observed, edited)
@@ -253,7 +254,7 @@ class ProjectAcceptance(unittest.TestCase):
         self.assertEqual(after["courses"], before["courses"])
         self.assertEqual(after["events"], before["events"])
         self.assertEqual([task["priority"] for task in after["tasks"]], ["normal", "normal"])
-        self.assertEqual([{k: v for k, v in task.items() if k != "priority"} for task in after["tasks"]],
+        self.assertEqual([{k: v for k, v in task.items() if k not in {"priority", "version"}} for task in after["tasks"]],
                          before["tasks"])
         self.assertEqual(rows(old_path, "PRAGMA foreign_key_check"), [])
         app = create_app({**self.config, "DATABASE": str(old_path)})
@@ -267,12 +268,12 @@ class ProjectAcceptance(unittest.TestCase):
     def test_08_restore_snapshot_in_separate_application(self):
         task = self.create_task("На момент резервирования", priority="high")
         url = f"/api/tasks/{task['id']}"
-        self.task_from(self.client.post(url + "/complete"))
+        self.task_from(self.client.post(url + "/complete", json={}))
         before = snapshot(self.database)
         copy_path = self.directory / "snapshot.sqlite3"
         restore_path = self.directory / "restored.sqlite3"
         backup(self.database, copy_path)
-        self.task_from(self.client.patch(url, json={"title": "После резервирования"}))
+        self.task_from(self.client.patch(url, json={"title": "После резервирования", "version": self.client.get(url).json["task"]["version"]}))
         changed = snapshot(self.database)
         self.assertNotEqual(changed, before)
         backup(copy_path, restore_path)

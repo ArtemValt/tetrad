@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from uuid import uuid4
 from contextlib import contextmanager
 from pathlib import Path
 from urllib.error import URLError
@@ -60,7 +61,7 @@ def main():
         base = f"http://127.0.0.1:{port}"
         with server(database, port) as first_pid:
             before = read_json(base + "/api/tasks", {
-                "title": "Пережить перезапуск backend", "course_id": 1,
+                "request_id": str(uuid4()), "title": "Пережить перезапуск backend", "course_id": 1,
             })["task"]
         with server(database, port) as second_pid:
             after = read_json(base + f"/api/tasks/{before['id']}")["task"]

@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 const state = {
   courses: [], courseId: null, archived: false, tasks: null, status: "all",
   coursesReady: false, loading: false, requestVersion: 0,
-  task: null, detailVersion: 0, mode: "", busy: false, action: "", openerId: null,
+  creationRequest: null, task: null, detailVersion: 0, mode: "", busy: false, action: "", openerId: null,
 };
 const labels = {
   status: { pending: "В работе", completed: "Выполнена" },
@@ -52,6 +52,7 @@ async function api(path, method = "GET", data) {
     if (!response.ok || !result) {
       const error = new Error(result?.error || "Сервер не смог обработать запрос. Попробуйте ещё раз.");
       error.fields = result?.fields || {};
+      error.status = response.status;
       throw error;
     }
     return result;
@@ -254,7 +255,7 @@ function showForm(task) {
   resetDrawer();
   state.mode = task ? "edit" : "create";
   state.task = task;
-  if (!task) state.openerId = null;
+  if (!task) { state.openerId = null; state.creationRequest = null; }
   $("drawer-context").textContent = "Доска задач";
   $("drawer-title").textContent = task ? "Изменить задачу" : "Новая задача";
   $("task-title").value = task?.title || "";
@@ -367,6 +368,7 @@ async function persist(path, method, data, message) {
     announce(message);
     await loadTasks(true);
   } catch (error) {
+    if (state.mode === "create" && error.status >= 400 && error.status < 500) state.creationRequest = null;
     showDrawerError(error.message);
     if (error.fields?.title) titleError(String(error.fields.title));
     showDrawerStatus();
@@ -387,9 +389,17 @@ function saveTask(event) {
   titleError("");
   const data = { title, priority: $("task-priority").value };
   if (state.mode === "edit") {
+    data.version = state.task.version;
     persist("/api/tasks/" + state.task.id, "PATCH", data, "Изменения сохранены.");
   } else {
     data.course_id = Number($("task-course").value);
+    const fingerprint = JSON.stringify(data);
+    if (state.creationRequest && state.creationRequest.fingerprint !== fingerprint) {
+      showDrawerError("Результат предыдущей отправки неизвестен. Верните прежние значения и повторите отправку либо проверьте список задач перед созданием новой.");
+      return;
+    }
+    state.creationRequest ??= { fingerprint, id: crypto.randomUUID() };
+    data.request_id = state.creationRequest.id;
     persist("/api/tasks", "POST", data, "Задача создана.");
   }
 }
@@ -429,7 +439,7 @@ $("cancel-action").onclick = () => {
 };
 $("confirm-action").onclick = () => {
   const message = state.action === "complete" ? "Задача завершена." : "Задача перемещена в архив.";
-  persist("/api/tasks/" + state.task.id + "/" + state.action, "POST", undefined, message);
+  persist("/api/tasks/" + state.task.id + "/" + state.action, "POST", {}, message);
 };
 
 function refreshIfIdle() {

@@ -24,9 +24,19 @@ def create_app(config=None):
         DATABASE=str(configured_database),
         TEST_FAILPOINTS=os.environ.get("PLANNER_ALLOW_TEST_FAILURES") == "1",
         MAX_CONTENT_LENGTH=16 * 1024,
+        TRUSTED_HOSTS=["127.0.0.1", "localhost"],
     )
     if config:
         app.config.update(config)
+
+    @app.before_request
+    def protect_writes():
+        if request.method in {"POST", "PATCH", "PUT", "DELETE"}:
+            origin = request.headers.get("Origin")
+            if (origin is not None and origin != request.host_url.rstrip("/")) or request.headers.get("Sec-Fetch-Site") == "cross-site":
+                raise service.DomainError("Запрос с постороннего сайта запрещён.", 403)
+            if not request.is_json:
+                raise service.DomainError("Передайте данные в формате JSON.", 415)
 
     def database_path():
         return app.config["DATABASE"]
@@ -75,7 +85,7 @@ def create_app(config=None):
 
     @app.post("/api/tasks/<int:task_id>/complete")
     def complete_task(task_id):
-        data = payload() if request.data else {}
+        data = payload()
         if set(data) - {"simulate_failure"}:
             raise service.DomainError("Неизвестные поля операции завершения.")
         fail = data.get("simulate_failure", False)
@@ -87,7 +97,7 @@ def create_app(config=None):
 
     @app.post("/api/tasks/<int:task_id>/archive")
     def archive_task(task_id):
-        if request.data and payload():
+        if payload():
             raise service.DomainError("Архивирование не принимает дополнительные поля.")
         return jsonify(task=service.archive_task(database_path(), task_id))
 

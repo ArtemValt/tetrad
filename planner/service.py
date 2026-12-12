@@ -1,5 +1,7 @@
 """Operations available to everyone on the shared study board."""
 
+import json
+from uuid import UUID
 from contextlib import closing, contextmanager
 
 from .db import connect
@@ -38,11 +40,22 @@ def _validate_id(value, field):
 def _validate_fields(payload, *, creating):
     if not isinstance(payload, dict) or not payload:
         raise DomainError("Передайте поля задачи в виде непустого JSON-объекта.")
-    allowed = {"title", "course_id", "priority"}
+    allowed = {"title", "course_id", "priority", "request_id" if creating else "version"}
     if set(payload) - allowed:
-        raise DomainError("Можно передавать только title, course_id и priority.")
+        raise DomainError("Переданы неизвестные поля задачи.")
 
     values = dict(payload)
+    if creating:
+        request_id = values.get("request_id")
+        try:
+            if not isinstance(request_id, str) or str(UUID(request_id)) != request_id:
+                raise ValueError
+        except ValueError:
+            raise DomainError("Передайте request_id в формате UUID.")
+    else:
+        _validate_id(values.get("version"), "version")
+        if not (set(values) - {"version"}):
+            raise DomainError("Передайте изменённые поля задачи.")
     if creating or "title" in values:
         title = values.get("title")
         if not isinstance(title, str) or not 1 <= len(title.strip()) <= 120:
@@ -105,12 +118,21 @@ def get_task(path, task_id):
 
 def create_task(path, payload):
     values = _validate_fields(payload, creating=True)
+    request_id = values.pop("request_id")
+    encoded = json.dumps(values, sort_keys=True, ensure_ascii=True)
     with _write(path) as db:
+        previous = db.execute("SELECT payload, task_id FROM task_creation_requests WHERE request_id = ?", (request_id,)).fetchone()
+        if previous is not None:
+            if previous["payload"] != encoded:
+                raise DomainError("Этот request_id уже использован для другой задачи.", 409)
+            return _get_task(db, previous["task_id"])
         _require_course(db, values["course_id"])
         result = db.execute(
             "INSERT INTO tasks(title, course_id, priority) VALUES (:title, :course_id, :priority)",
             values,
         )
+        db.execute("INSERT INTO task_creation_requests(request_id, payload, task_id) VALUES (?, ?, ?)",
+                   (request_id, encoded, result.lastrowid))
         return _get_task(db, result.lastrowid)
 
 
@@ -120,11 +142,13 @@ def update_task(path, task_id, payload):
         task = _get_task(db, task_id)
         if task["archived"]:
             raise DomainError("Архивную задачу нельзя редактировать.", 409)
+        if changes["version"] != task["version"]:
+            raise DomainError("Задача изменена в другой вкладке. Ваш текст сохранён в форме; откройте карточку заново и сравните изменения.", 409)
         if "course_id" in changes:
             _require_course(db, changes["course_id"])
         task.update(changes)
         db.execute(
-            "UPDATE tasks SET title = :title, course_id = :course_id, priority = :priority WHERE id = :id",
+            "UPDATE tasks SET title = :title, course_id = :course_id, priority = :priority, version = version + 1 WHERE id = :id AND version = :version",
             task,
         )
         return _get_task(db, task_id)
@@ -138,7 +162,7 @@ def complete_task(path, task_id, fail=False):
         if task["archived"]:
             raise DomainError("Архивную задачу нельзя завершить.", 409)
         db.execute(
-            "UPDATE tasks SET status = 'completed' WHERE id = ? AND status = 'pending' AND archived = 0",
+            "UPDATE tasks SET status = 'completed', version = version + 1 WHERE id = ? AND status = 'pending' AND archived = 0",
             (task_id,),
         )
         if fail:
@@ -150,5 +174,5 @@ def complete_task(path, task_id, fail=False):
 def archive_task(path, task_id):
     with _write(path) as db:
         _get_task(db, task_id)
-        db.execute("UPDATE tasks SET archived = 1 WHERE id = ?", (task_id,))
+        db.execute("UPDATE tasks SET archived = 1, version = version + 1 WHERE id = ? AND archived = 0", (task_id,))
         return _get_task(db, task_id)
